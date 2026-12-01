@@ -1,0 +1,18 @@
+.screens .screens__item.is-tall img {
+  height: min(72vh, 620px);
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: object-position var(--scroll-dur, 6s) linear;
+  cursor: ns-resize;
+}
+
+.screens .screens__item.is-tall:hover img,
+.screens .screens__item.is-tall.is-playing img {
+  object-position: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screens .screens__item.is-tall img {
+    transition-duration: 0.01s;
+  }
+}

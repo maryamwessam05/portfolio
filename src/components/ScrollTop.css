@@ -40,7 +40,6 @@
   filter: url(#nav-brush);
 }
 
-/* hand-drawn ring around the edge */
 .scroll-top__ring {
   inset: 3px;
   width: calc(100% - 6px);

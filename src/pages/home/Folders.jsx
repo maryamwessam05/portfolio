@@ -4,17 +4,28 @@ import TitleStack from '../../components/TitleStack'
 import { Media, Sticker } from '../../components/Shared'
 import { categoryStyle } from '../../lib/theme'
 import { coverOf } from '../../lib/data'
+import './Folders.css'
 
 const LAYOUT = {
-  branding: { tab: 13, rot: 0 },
-  'ux-ui-design': { tab: 40, rot: 1 },
-  'motion-graphics': { tab: 62, rot: -0.8 },
-  'contextual-research': { tab: 16, rot: 1 },
-  'game-ux-ui': { tab: 64, rot: -0.8 },
-  'coding-development': { tab: 20, rot: 0.8 },
-  'interactive-3d-design': { tab: 70, rot: 0 },
-  'xr-interaction-design': { tab: 28, rot: 0.8 },
-  'graphic-design': { tab: 64, rot: 0 },
+  branding: { tab: 13 },
+  'ux-ui-design': { tab: 40 },
+  'motion-graphics': { tab: 58 },
+  'contextual-research': { tab: 8 },
+  'game-ux-ui': { tab: 80 },
+  'coding-development': { tab: 34 },
+  'interactive-3d-design': { tab: 70 },
+  'xr-interaction-design': { tab: 28 },
+  'graphic-design': { tab: 96 },
+}
+
+const ACTIVE = { bg: '#632928', fg: 'var(--cream)' }
+
+function tilt(slug, i) {
+  let h = 0
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const size = 2 + (h % 100) / 100
+  const sign = (h >> 7) % 2 ? 1 : -1
+  return (i % 2 ? sign : -sign) * size
 }
 const FOLDER_STICKERS = { 'game-ux-ui': 'disco', 'coding-development': 'cups', 'xr-interaction-design': 'folder', 'graphic-design': 'cups' }
 
@@ -32,14 +43,15 @@ export default function Folders({ categories, projects }) {
       <div className="folders" onMouseLeave={() => setOpen(null)}>
         {ordered.map((c, i) => {
           const { bg, fg } = categoryStyle(c.slug)
-          const lay = LAYOUT[c.slug] ?? { tab: 10 + ((i * 23) % 60), rot: 0 }
+          const lay = LAYOUT[c.slug] ?? { tab: 10 + ((i * 23) % 60) }
           const work = projects.filter((p) => p.categories.some((pc) => pc.slug === c.slug)).slice(0, 8)
           const isOpen = open === c.slug || (open === null && i === last)
+          const color = isOpen ? ACTIVE : { bg, fg }
           return (
             <div
               key={c.slug}
               className={`folder ${isOpen ? 'is-open' : ''}`}
-              style={{ '--bg': bg, '--fg': fg, '--tab': `${lay.tab}%`, '--rot': `${lay.rot}deg`, zIndex: i + 1 }}
+              style={{ '--bg': color.bg, '--fg': color.fg, '--tab': `${lay.tab}%`, '--t': lay.tab / 100, '--rot': `${tilt(c.slug, i).toFixed(2)}deg`, zIndex: i + 1 }}
               onMouseEnter={() => setOpen(c.slug)}
               onFocus={() => setOpen(c.slug)}
             >

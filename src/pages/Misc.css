@@ -1,5 +1,8 @@
 .thanks {
-  min-height: 80vh;
+  --heart-w: min(1196px, 95vw);
+  --heart-w: min(1196px, 95vw, (100svh - 260px) * 1196 / 780);
+  min-height: max(80vh, calc(var(--heart-w) * 780 / 920 + 180px));
+  min-height: max(80svh, calc(var(--heart-w) * 780 / 920 + 180px));
   display: grid;
   place-items: center;
   position: relative;
@@ -8,7 +11,7 @@
 
 .thanks__heart {
   position: absolute;
-  width: min(920px, 92vw);
+  width: var(--heart-w);
   aspect-ratio: 920 / 780;
   left: 50%;
   top: 50%;

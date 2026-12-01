@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Media } from '../../components/Shared'
-import { NoteCard, Showcase } from './parts'
+import { NoteCard, ScreensRow, Showcase } from './parts'
 
 export default function CodingTemplate({ project: p, data: d, show }) {
   const [linked, setLinked] = useState(false)
@@ -72,6 +72,9 @@ export default function CodingTemplate({ project: p, data: d, show }) {
           </div>
         </Showcase>
       )}
+
+      {show('web') && <ScreensRow title="Final Web Screens" images={[...p.imagesBy('final_web_screens'), ...p.imagesBy('website')]} variant="web" scrollTall />}
+      {show('screens') && <ScreensRow title="Final App Screens" images={p.imagesBy('screens')} />}
     </>
   )
 }

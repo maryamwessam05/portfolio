@@ -1,0 +1,68 @@
+.p-hero__links .p-xr {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  background: var(--sky);
+}
+
+.p-xr svg {
+  width: 1.4em;
+  height: auto;
+  fill: currentColor;
+}
+
+.p-hero__links .p-xr svg circle {
+  fill: var(--sky);
+}
+
+.p-xr__error {
+  font-size: 15px;
+  color: var(--blush);
+  margin-top: 6px;
+}
+
+.xr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--cocoa);
+}
+
+.xr-overlay.is-headset {
+  background: transparent;
+  pointer-events: none;
+}
+
+.xr-overlay__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.xr-overlay__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--cocoa);
+  font-family: var(--serif);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.xr-overlay__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  width: min(92vw, 640px);
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cream);
+  opacity: 0.8;
+  pointer-events: none;
+}

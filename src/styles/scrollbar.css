@@ -1,0 +1,37 @@
+
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: var(--red) var(--cream);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--cream) 0 4px,
+    color-mix(in srgb, var(--olive) 18%, var(--cream)) 4px 8px
+  );
+}
+
+::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(0deg, var(--red) 0 3px, var(--cream) 3px 6px);
+  border: 2px solid var(--cocoa);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: repeating-linear-gradient(0deg, var(--burgundy) 0 3px, var(--cream) 3px 6px);
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  background: repeating-linear-gradient(90deg, var(--red) 0 3px, var(--cream) 3px 6px);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--cream);
+}

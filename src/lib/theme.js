@@ -1,6 +1,6 @@
 export const CATEGORY_STYLE = {
   branding: { bg: 'var(--lilac)', fg: 'var(--cocoa)' },
-  'ux-ui-design': { bg: 'var(--red)', fg: 'var(--cream)' },
+  'ux-ui-design': { bg: 'var(--sky)', fg: 'var(--burgundy)' },
   'motion-graphics': { bg: 'var(--olive)', fg: 'var(--cream)' },
   'contextual-research': { bg: 'var(--blush)', fg: 'var(--burgundy)' },
   'game-ux-ui': { bg: 'var(--yellow)', fg: 'var(--burgundy)' },

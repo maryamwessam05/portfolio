@@ -139,15 +139,15 @@ export async function getGuestbook() {
   return unwrap(
     await supabase
       .from('guestbook_entries')
-      .select('id, name, message, created_at')
+      .select('id, name, message, sticker, created_at')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(6),
   )
 }
 
-export async function signGuestbook({ name, message }) {
-  unwrap(await supabase.from('guestbook_entries').insert({ name: name || 'Anonymous', message }))
+export async function signGuestbook({ name, message, sticker }) {
+  unwrap(await supabase.from('guestbook_entries').insert({ name: name || 'Anonymous', message, sticker }))
 }
 
 export async function sendContactMessage({ name, email, message, serviceId = null }) {

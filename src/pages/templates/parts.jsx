@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Media } from '../../components/Shared'
+import './screens-tall.css'
 
 const list = (v) => (Array.isArray(v) ? v : v ? String(v).split(/\n|;|•/).map((s) => s.trim()).filter(Boolean) : [])
 
@@ -162,14 +163,23 @@ export function DesignSystem({ palette = [], fonts = [], extras = [] }) {
   )
 }
 
-export function ScreensRow({ title, images = [], variant = 'phone' }) {
+function markTall(e) {
+  const img = e.currentTarget
+  const fig = img.closest('figure')
+  if (!fig || img.naturalHeight < img.naturalWidth * 1.4) return
+  fig.classList.add('is-tall')
+  fig.style.setProperty('--scroll-dur', `${Math.min(14, Math.max(3, (img.naturalHeight / img.naturalWidth) * 1.6))}s`)
+  fig.onclick = () => fig.classList.toggle('is-playing')
+}
+
+export function ScreensRow({ title, images = [], variant = 'phone', scrollTall = false }) {
   if (!images.length) return null
   return (
     <Showcase title={title}>
       <div className={`screens screens--${variant}`} data-reveal>
         {images.map((img) => (
           <figure key={img.id ?? img.url} className="screens__item">
-            <Media src={img.url} alt={img.label ?? ''} video={img.media_type === 'video'} />
+            <Media src={img.url} alt={img.label ?? ''} video={img.media_type === 'video'} onLoad={scrollTall ? markTall : undefined} />
             {(img.label || img.caption) && (
               <figcaption>
                 {img.label && <b>{img.label}</b>}

@@ -21,7 +21,6 @@ export function useRevealObserver(deps = []) {
       io.disconnect()
       mo.disconnect()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 }
 
@@ -31,6 +30,7 @@ export function useDraggable(containerRef, deps = []) {
     if (!root) return
     let active = null
     let start = null
+    let base = null
     let z = 10
     const down = (e) => {
       const el = e.target.closest('[data-drag]')
@@ -40,6 +40,9 @@ export function useDraggable(containerRef, deps = []) {
       const tx = parseFloat(el.dataset.tx || 0)
       const ty = parseFloat(el.dataset.ty || 0)
       start = { x: e.clientX - tx, y: e.clientY - ty }
+      const r = el.getBoundingClientRect()
+      const b = root.getBoundingClientRect()
+      base = { left: r.left - b.left - tx, top: r.top - b.top - ty, w: r.width, h: r.height }
       el.style.zIndex = ++z
       el.classList.add('is-dragging')
       el.setPointerCapture?.(e.pointerId)
@@ -47,10 +50,11 @@ export function useDraggable(containerRef, deps = []) {
     const move = (e) => {
       if (!active) return
       const bounds = root.getBoundingClientRect()
-      const limX = bounds.width * 0.45
-      const limY = bounds.height * 0.45
-      const tx = Math.max(-limX, Math.min(limX, e.clientX - start.x))
-      const ty = Math.max(-limY, Math.min(limY, e.clientY - start.y))
+      const padX = bounds.width * 0.015 + base.w * 0.05
+      const padY = bounds.height * 0.03 + base.h * 0.05
+      const clamp = (v, lo, hi) => Math.max(Math.min(lo, 0), Math.min(Math.max(hi, 0), v))
+      const tx = clamp(e.clientX - start.x, padX - base.left, bounds.width - padX - base.left - base.w)
+      const ty = clamp(e.clientY - start.y, padY - base.top, bounds.height - padY - base.top - base.h)
       active.dataset.tx = tx
       active.dataset.ty = ty
       active.style.translate = `${tx}px ${ty}px`
@@ -67,7 +71,6 @@ export function useDraggable(containerRef, deps = []) {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 }
 

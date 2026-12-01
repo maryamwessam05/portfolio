@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import './ScrollTop.css'
 
-/** Hand-drawn "back to top" button; shows up once you've scrolled past the first screen. */
 export default function ScrollTop() {
   const [show, setShow] = useState(false)
 

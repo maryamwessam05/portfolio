@@ -81,7 +81,7 @@ export default function UxTemplate({ project: p, data: d, show }) {
         />
       )}
       {show('screens') && <ScreensRow title="Final App Screens" images={[...p.imagesBy('screens'), ...p.imagesBy('mockups')]} />}
-      {show('web') && <ScreensRow title="Final Web Screens" images={web} variant="web" />}
+      {show('web') && <ScreensRow title="Final Web Screens" images={web} variant="web" scrollTall />}
       {show('walkthrough') && <Walkthrough src={d.walkthrough_video} variant={d.walkthrough_variant} extra={p.imagesBy('walkthrough')} />}
     </>
   )

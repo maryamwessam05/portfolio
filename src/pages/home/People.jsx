@@ -104,7 +104,7 @@ export function Guestbook() {
   const [status, setStatus] = useState('idle')
 
   useEffect(() => {
-    if (data) setNotes(data.map((n, i) => ({ ...n, sticker: STICKER_LIST[i % STICKER_LIST.length].name })))
+    if (data) setNotes(data.map((n, i) => ({ ...n, sticker: STICKER_LIST.some((s) => s.name === n.sticker) ? n.sticker : STICKER_LIST[i % STICKER_LIST.length].name })))
   }, [data])
 
   const submit = async (e) => {
@@ -112,8 +112,8 @@ export function Guestbook() {
     if (!message.trim()) return
     setStatus('sending')
     try {
-      await signGuestbook({ name: name.trim(), message: message.trim() })
-      setNotes((n) => [{ id: `local-${Date.now()}`, name: name.trim() || 'Anonymous', message: message.trim(), sticker, pending: true }, ...n].slice(0, 6))
+      await signGuestbook({ name: name.trim(), message: message.trim(), sticker })
+      setNotes((n) => [{ id: `local-${Date.now()}`, name: name.trim() || 'Anonymous', message: message.trim(), sticker }, ...n].slice(0, 6))
       setMessage('')
       setName('')
       setStatus('sent')
@@ -156,7 +156,7 @@ export function Guestbook() {
             {status === 'sending' ? 'sticking…' : 'stick it'}
           </button>
           <p className="gb-form__status" role="status">
-            {status === 'sent' && 'Pinned! It shows up for everyone once I approve it.'}
+            {status === 'sent' && 'Pinned! Your note is on the wall.'}
             {status === 'error' && 'Something slipped. Try again in a moment?'}
           </p>
         </form>
@@ -165,7 +165,6 @@ export function Guestbook() {
             <li key={n.id} className="note" style={{ '--bg': NOTE_COLORS[i % NOTE_COLORS.length], '--rot': tilt(i, 4) }}>
               <p className="note__msg">{n.message}</p>
               <p className="note__by script">{n.name}</p>
-              {n.pending && <small className="note__pending">waiting for approval</small>}
               <Sticker src={STICKER_LIST.find((s) => s.name === n.sticker)?.src} className="note__sticker" wobble={false} />
             </li>
           ))}

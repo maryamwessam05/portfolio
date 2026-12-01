@@ -3,6 +3,7 @@ import { KindWords, Media, PageLoading, UpNext } from '../components/Shared'
 import { categoryStyle } from '../lib/theme'
 import { headerCoverOf, getProject, getProjects, useData } from '../lib/data'
 import NotFound from './NotFound'
+import ProjectXR, { hasXrScreens } from '../components/xr/ProjectXR'
 import UxTemplate from './templates/UxTemplate'
 import GameTemplate from './templates/GameTemplate'
 import BrandingTemplate from './templates/BrandingTemplate'
@@ -53,7 +54,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="page project">
-      <ProjectHero project={project} />
+      <ProjectHero project={project} xrData={key === 'ux' && hasXrScreens(project) ? data : null} />
       <Template project={project} data={data} show={show} />
       {show('testimonial') && <KindWords testimonial={project.testimonial} image={project.thumbnail_url} />}
       <UpNext project={next} />
@@ -61,7 +62,7 @@ export default function ProjectDetail() {
   )
 }
 
-function ProjectHero({ project: p }) {
+function ProjectHero({ project: p, xrData }) {
   const b = p.basics
   const cover = headerCoverOf(p)
   const info = [
@@ -99,6 +100,7 @@ function ProjectHero({ project: p }) {
               Code <span aria-hidden="true">↗</span>
             </a>
           )}
+          {xrData && <ProjectXR project={p} data={xrData} />}
         </div>
       </div>
       <div className="p-hero__cover" data-reveal style={{ '--delay': '0.1s' }}>
