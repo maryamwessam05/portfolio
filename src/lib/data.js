@@ -3,6 +3,64 @@ import { supabase } from './supabase'
 import { HIDDEN_CATEGORIES } from '../config'
 
 const cache = new Map()
+const loaders = new Map()
+const listeners = new Map()
+
+// Which cached keys depend on which table. A change in the dashboard to any of
+// these tables refreshes every key that starts with one of the listed prefixes.
+const TABLE_KEYS = {
+  projects: ['projects', 'project:', 'testimonials'],
+  project_categories: ['projects', 'project:'],
+  categories: ['categories', 'projects', 'project:'],
+  project_images: ['project:'],
+  project_tools: ['project:'],
+  tools: ['tools', 'project:'],
+  testimonials: ['testimonials', 'project:'],
+  content: ['content'],
+  services: ['services'],
+  site_settings: ['settings'],
+  posts: ['posts', 'post:'],
+  guestbook_entries: ['guestbook'],
+}
+
+function load(key) {
+  const loader = loaders.get(key)
+  if (!loader) return
+  loader()
+    .then((data) => {
+      cache.set(key, data)
+      listeners.get(key)?.forEach((fn) => fn({ data, loading: false, error: null }))
+    })
+    .catch((error) => console.error(`[data:${key}]`, error))
+}
+
+const pending = new Set()
+let timer = null
+function refresh(prefixes) {
+  for (const key of new Set([...cache.keys(), ...listeners.keys()])) {
+    if (prefixes.some((pre) => key === pre || (pre.endsWith(':') && key.startsWith(pre)))) pending.add(key)
+  }
+  // a dashboard save can touch several tables at once, so batch them
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    pending.forEach((key) => (listeners.get(key)?.size ? load(key) : cache.delete(key)))
+    pending.clear()
+  }, 250)
+}
+
+let channel = null
+function startRealtime() {
+  if (channel || typeof window === 'undefined') return
+  channel = supabase.channel('site-live')
+  Object.keys(TABLE_KEYS).forEach((table) =>
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => refresh(TABLE_KEYS[table])),
+  )
+  channel.subscribe()
+  // catch anything missed while the tab was in the background
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refresh(Object.values(TABLE_KEYS).flat())
+  })
+}
 
 export function useData(key, loader) {
   const [state, setState] = useState(() =>
@@ -11,22 +69,29 @@ export function useData(key, loader) {
 
   useEffect(() => {
     let alive = true
+    startRealtime()
+    loaders.set(key, loader)
+    const listener = (next) => alive && setState(next)
+    if (!listeners.has(key)) listeners.set(key, new Set())
+    listeners.get(key).add(listener)
+
     if (cache.has(key)) {
       setState({ data: cache.get(key), loading: false, error: null })
-      return
+    } else {
+      setState((s) => ({ ...s, loading: true }))
+      loader()
+        .then((data) => {
+          cache.set(key, data)
+          if (alive) setState({ data, loading: false, error: null })
+        })
+        .catch((error) => {
+          console.error(`[data:${key}]`, error)
+          if (alive) setState({ data: null, loading: false, error })
+        })
     }
-    setState((s) => ({ ...s, loading: true }))
-    loader()
-      .then((data) => {
-        cache.set(key, data)
-        if (alive) setState({ data, loading: false, error: null })
-      })
-      .catch((error) => {
-        console.error(`[data:${key}]`, error)
-        if (alive) setState({ data: null, loading: false, error })
-      })
     return () => {
       alive = false
+      listeners.get(key)?.delete(listener)
     }
   }, [key])
 
@@ -63,6 +128,8 @@ export async function getProjects() {
   return rows.map(shapeProject)
 }
 
+const isRealTestimonial = (t) => t?.quote?.trim() && t.author_name?.trim() && !/^client name$/i.test(t.author_name.trim())
+
 export async function getProject(slug) {
   const row = unwrap(
     await supabase
@@ -83,7 +150,7 @@ export async function getProject(slug) {
   p.tools = (row.project_tools ?? []).map((t) => t.tools).filter(Boolean)
   p.images = [...(row.project_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)
   p.imagesBy = (key) => p.images.filter((i) => i.section_key === key)
-  p.testimonial = (row.testimonials ?? []).sort((a, b) => Number(b.is_featured) - Number(a.is_featured))[0] ?? null
+  p.testimonial = (row.testimonials ?? []).filter(isRealTestimonial).sort((a, b) => Number(b.is_featured) - Number(a.is_featured))[0] ?? null
   return p
 }
 
@@ -107,12 +174,13 @@ export async function getSettings() {
 }
 
 export async function getTestimonials() {
-  return unwrap(
+  const rows = unwrap(
     await supabase
       .from('testimonials')
       .select('quote, author_name, author_role, is_featured, projects ( title, slug )')
       .order('is_featured', { ascending: false }),
   )
+  return (rows ?? []).filter(isRealTestimonial)
 }
 
 export async function getTools() {

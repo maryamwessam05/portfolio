@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Media } from '../../components/Shared'
 import { Gallery, Showcase } from './parts'
+import './branding-fit.css'
 
 export default function BrandingTemplate({ project: p, data: d, show }) {
   const world = p.imagesBy('out_in_the_world')
@@ -27,11 +28,7 @@ export default function BrandingTemplate({ project: p, data: d, show }) {
                 <p>{d.concept_body}</p>
               </div>
               {concepts.length > 0 && (
-                <div className="concept__imgs">
-                  {concepts.slice(0, 3).map((img) => (
-                    <Media key={img.id} src={img.url} alt={img.label ?? ''} />
-                  ))}
-                </div>
+                <FitRow className="concept__row" items={concepts.slice(0, 3).map((img) => ({ key: img.id, src: img.url, alt: img.label ?? '' }))} />
               )}
             </article>
           )}
@@ -76,9 +73,7 @@ export default function BrandingTemplate({ project: p, data: d, show }) {
       {show('out_in_the_world') && world.length > 0 && (
         <Showcase title="Out in the world">
           <div className="world" data-reveal>
-            <div className="world__main">
-              <Media src={world[shot]?.url} alt={world[shot]?.label ?? ''} key={world[shot]?.url} />
-            </div>
+            <Fit className="world__main" src={world[shot]?.url} alt={world[shot]?.label ?? ''} key={world[shot]?.url} fitRatio />
             <div className="world__thumbs" role="tablist">
               {world.slice(0, 8).map((img, i) => (
                 <button key={img.id} role="tab" aria-selected={shot === i} className={shot === i ? 'is-on' : ''} onClick={() => setShot(i)}>
@@ -114,16 +109,51 @@ function QuadGrid({ title, items }) {
   return (
     <Showcase title={title}>
       <div className="quad" data-reveal>
-        {shown.map(([label, src]) => (
-          <figure key={label} className="quad__item">
-            <div className="quad__img">
-              <Media src={src} alt={label} />
-            </div>
-            <figcaption>{label}</figcaption>
-          </figure>
+        {pairs(shown).map((row) => (
+          <FitRow key={row[0][0]} className="quad__row" items={row.map(([label, src]) => ({ key: label, src, alt: label, caption: label }))} />
         ))}
       </div>
     </Showcase>
+  )
+}
+
+function pairs(list) {
+  const rows = []
+  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2))
+  return rows
+}
+
+function FitRow({ items, className = '' }) {
+  const [ratios, setRatios] = useState({})
+  return (
+    <div className={`fit-row ${className}`}>
+      {items.map((it) => {
+        const r = ratios[it.key] ?? 1.6
+        return (
+          <figure key={it.key} className="fit-row__item" style={{ flexGrow: r }}>
+            <Fit src={it.src} alt={it.alt} style={{ aspectRatio: r }} onRatio={(v) => setRatios((o) => (o[it.key] === v ? o : { ...o, [it.key]: v }))} />
+            {it.caption && <figcaption>{it.caption}</figcaption>}
+          </figure>
+        )
+      })}
+    </div>
+  )
+}
+
+function Fit({ src, alt = '', className = '', style, onRatio, fitRatio = false }) {
+  const [ratio, setRatio] = useState(null)
+  const loaded = (e) => {
+    const img = e.currentTarget
+    if (!img.naturalWidth) return
+    const r = img.naturalWidth / img.naturalHeight
+    setRatio(r)
+    onRatio?.(r)
+  }
+  const css = { ...(src ? { '--fit-bg': `url("${src}")` } : null), ...(fitRatio && ratio ? { aspectRatio: ratio } : null), ...style }
+  return (
+    <div className={`fit ${ratio ? 'is-ready' : ''} ${className}`} style={css}>
+      <Media src={src} alt={alt} onLoad={loaded} />
+    </div>
   )
 }
 

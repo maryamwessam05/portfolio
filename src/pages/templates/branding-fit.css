@@ -1,0 +1,85 @@
+/* Branding images always show whole and fill their box: each box takes its image's own shape,
+   images sharing a row are sized so they line up at the same height, and if a box has to be
+   capped (a very tall picture), a blurred copy of the image fills the space around it. */
+.fit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  max-height: 85vh;
+  margin-inline: auto;
+}
+
+.fit.is-ready::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background: var(--fit-bg) center / cover no-repeat;
+  filter: blur(28px) saturate(1.05);
+}
+
+.fit img,
+.fit video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+}
+
+.world__main.fit {
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+}
+
+.world__main.fit img {
+  animation: fade-in 0.5s ease;
+}
+
+.fit-row {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.fit-row__item {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.fit-row__item .fit {
+  border-radius: 14px;
+  background: #fff;
+}
+
+.fit-row__item figcaption {
+  margin-top: 10px;
+  font-size: 21px;
+}
+
+.showcase .quad {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+.concept__row {
+  gap: 12px;
+}
+
+.concept__row .fit {
+  border-radius: 10px;
+}
+
+@media (max-width: 700px) {
+  .quad__row {
+    flex-direction: column;
+  }
+  .quad__row .fit-row__item {
+    width: 100%;
+  }
+}
