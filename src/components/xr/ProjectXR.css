@@ -54,11 +54,9 @@
 
 .xr-overlay__hint {
   position: absolute;
-  left: 50%;
-  bottom: 20px;
-  translate: -50% 0;
-  width: min(92vw, 640px);
-  text-align: center;
+  left: 24px;
+  top: 20px;
+  width: min(80vw, 460px);
   font-family: var(--sans);
   font-size: 14px;
   line-height: 1.5;

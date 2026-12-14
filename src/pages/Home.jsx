@@ -1,4 +1,5 @@
 import { ClosingCta, PageLoading } from '../components/Shared'
+import { ConnectionIssue } from '../components/LoadingStates'
 import { coverOf, getCategories, getContent, getProjects, getSettings, getTestimonials, useData } from '../lib/data'
 import Hero from './home/Hero'
 import { Desk, SelectedWork } from './home/SelectedWork'
@@ -9,13 +10,13 @@ import GradPopup from './home/GradPopup'
 import './home/Home.css'
 
 export default function Home() {
-  const { data: projects } = useData('projects', getProjects)
+  const { data: projects, error, retry } = useData('projects', getProjects)
   const { data: categories } = useData('categories', getCategories)
   const { data: content } = useData('content', getContent)
   const { data: settings } = useData('settings', getSettings)
   const { data: testimonials } = useData('testimonials', getTestimonials)
 
-  if (!projects) return <PageLoading />
+  if (!projects) return error ? <ConnectionIssue onRetry={retry} /> : <PageLoading />
 
   const withCover = projects.filter((p) => coverOf(p) && !/\/$/.test(coverOf(p)))
   const featured = withCover.filter((p) => p.is_featured)

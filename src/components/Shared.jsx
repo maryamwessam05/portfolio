@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { STICKERS } from '../lib/theme'
 import { isVideo } from '../lib/data'
 import './Shared.css'
+import { PageSkeleton } from './LoadingStates'
 
 export function Media({ src, fallback, alt = '', className = '', video, poster, ...rest }) {
   const [tries, setTries] = useState(0)
@@ -199,10 +200,5 @@ export function UpNext({ project }) {
 }
 
 export function PageLoading({ light }) {
-  return (
-    <div className={`page-loading ${light ? 'page-loading--light' : ''}`} role="status">
-      <img src="/assets/big-m.png" alt="" />
-      <span>getting it ready…</span>
-    </div>
-  )
+  return <PageSkeleton light={light} />
 }

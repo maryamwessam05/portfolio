@@ -23,15 +23,34 @@ const TABLE_KEYS = {
   guestbook_entries: ['guestbook'],
 }
 
+const updating = new Set()
+const updatingListeners = new Set()
+const setUpdating = (key, on) => {
+  const had = updating.size > 0
+  on ? updating.add(key) : updating.delete(key)
+  if (had !== updating.size > 0) updatingListeners.forEach((fn) => fn(updating.size > 0))
+}
+
+export function useUpdating() {
+  const [on, setOn] = useState(updating.size > 0)
+  useEffect(() => {
+    updatingListeners.add(setOn)
+    return () => updatingListeners.delete(setOn)
+  }, [])
+  return on
+}
+
 function load(key) {
   const loader = loaders.get(key)
   if (!loader) return
+  setUpdating(key, true)
   loader()
     .then((data) => {
       cache.set(key, data)
       listeners.get(key)?.forEach((fn) => fn({ data, loading: false, error: null }))
     })
     .catch((error) => console.error(`[data:${key}]`, error))
+    .finally(() => setUpdating(key, false))
 }
 
 const pending = new Set()
@@ -66,6 +85,7 @@ export function useData(key, loader) {
   const [state, setState] = useState(() =>
     cache.has(key) ? { data: cache.get(key), loading: false, error: null } : { data: null, loading: true, error: null },
   )
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -74,11 +94,12 @@ export function useData(key, loader) {
     const listener = (next) => alive && setState(next)
     if (!listeners.has(key)) listeners.set(key, new Set())
     listeners.get(key).add(listener)
+    const retryWhenOnline = () => alive && setAttempt((n) => n + 1)
 
     if (cache.has(key)) {
       setState({ data: cache.get(key), loading: false, error: null })
     } else {
-      setState((s) => ({ ...s, loading: true }))
+      setState((s) => ({ ...s, loading: true, error: null }))
       loader()
         .then((data) => {
           cache.set(key, data)
@@ -86,16 +107,19 @@ export function useData(key, loader) {
         })
         .catch((error) => {
           console.error(`[data:${key}]`, error)
-          if (alive) setState({ data: null, loading: false, error })
+          if (!alive) return
+          setState({ data: null, loading: false, error })
+          window.addEventListener('online', retryWhenOnline, { once: true })
         })
     }
     return () => {
       alive = false
       listeners.get(key)?.delete(listener)
+      window.removeEventListener('online', retryWhenOnline)
     }
-  }, [key])
+  }, [key, attempt])
 
-  return state
+  return { ...state, retry: () => setAttempt((n) => n + 1) }
 }
 
 const unwrap = ({ data, error }) => {

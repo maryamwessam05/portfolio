@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Media, PageLoading } from '../components/Shared'
+import { Media } from '../components/Shared'
+import { ConnectionIssue, JournalSkeleton } from '../components/LoadingStates'
 import { formatDate, getPosts, readMinutes, useData } from '../lib/data'
 import './Journal.css'
 
@@ -31,7 +32,7 @@ export function PostCard({ post, i, big }) {
 }
 
 export default function Journal() {
-  const { data: posts } = useData('posts', getPosts)
+  const { data: posts, error, retry } = useData('posts', getPosts)
 
   return (
     <div className="page journal page--cream">
@@ -51,7 +52,7 @@ export default function Journal() {
       <section className="j-board container--wide" aria-label="Journal entries">
         <span className="j-board__tab script">Everything</span>
         {!posts ? (
-          <PageLoading />
+          error ? <ConnectionIssue onRetry={retry} compact /> : <JournalSkeleton />
         ) : (
           <div className="j-board__grid">
             {posts.map((p, i) => (

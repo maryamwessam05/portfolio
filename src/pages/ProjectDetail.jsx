@@ -1,9 +1,10 @@
 import { useParams } from 'react-router-dom'
-import { KindWords, Media, PageLoading, UpNext } from '../components/Shared'
+import { KindWords, Media, UpNext } from '../components/Shared'
+import { ConnectionIssue, ProjectSkeleton } from '../components/LoadingStates'
 import { categoryStyle } from '../lib/theme'
 import { headerCoverOf, getProject, getProjects, useData } from '../lib/data'
 import NotFound from './NotFound'
-import ProjectXR, { hasXrScreens } from '../components/xr/ProjectXR'
+import ProjectXR, { xrKindOf } from '../components/xr/ProjectXR'
 import UxTemplate from './templates/UxTemplate'
 import GameTemplate from './templates/GameTemplate'
 import BrandingTemplate from './templates/BrandingTemplate'
@@ -34,10 +35,11 @@ function pickTemplate(p) {
 
 export default function ProjectDetail() {
   const { slug } = useParams()
-  const { data: project, loading } = useData(`project:${slug}`, () => getProject(slug))
+  const { data: project, loading, error, retry } = useData(`project:${slug}`, () => getProject(slug))
   const { data: all } = useData('projects', getProjects)
 
-  if (loading) return <PageLoading />
+  if (loading) return <ProjectSkeleton />
+  if (error && !project) return <ConnectionIssue onRetry={retry} />
   if (!project) return <NotFound />
 
   const key = pickTemplate(project)
@@ -54,7 +56,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="page project">
-      <ProjectHero project={project} xrData={key === 'ux' && hasXrScreens(project) ? data : null} />
+      <ProjectHero project={project} xrKind={xrKindOf(project, key)} xrData={data} />
       <Template project={project} data={data} show={show} />
       {show('testimonial') && <KindWords testimonial={project.testimonial} image={project.thumbnail_url} />}
       <UpNext project={next} />
@@ -62,7 +64,7 @@ export default function ProjectDetail() {
   )
 }
 
-function ProjectHero({ project: p, xrData }) {
+function ProjectHero({ project: p, xrKind, xrData }) {
   const b = p.basics
   const cover = headerCoverOf(p)
   const info = [
@@ -100,7 +102,7 @@ function ProjectHero({ project: p, xrData }) {
               Code <span aria-hidden="true">↗</span>
             </a>
           )}
-          {xrData && <ProjectXR project={p} data={xrData} />}
+          {xrKind && <ProjectXR project={p} data={xrData} kind={xrKind} />}
         </div>
       </div>
       <div className="p-hero__cover" data-reveal style={{ '--delay': '0.1s' }}>

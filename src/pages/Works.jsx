@@ -1,15 +1,16 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { Media, PageLoading } from '../components/Shared'
+import { Media } from '../components/Shared'
+import { ConnectionIssue, WorksSkeleton } from '../components/LoadingStates'
 import { coverOf, getCategories, getProjects, useData } from '../lib/data'
 import './Works.css'
 
 export default function Works() {
-  const { data: projects } = useData('projects', getProjects)
+  const { data: projects, error, retry } = useData('projects', getProjects)
   const { data: categories } = useData('categories', getCategories)
   const [params, setParams] = useSearchParams()
   const active = params.get('category') ?? 'all'
 
-  if (!projects) return <PageLoading />
+  if (!projects) return error ? <ConnectionIssue onRetry={retry} /> : <WorksSkeleton />
 
   const used = (categories ?? []).filter((c) => projects.some((p) => p.categories.some((pc) => pc.slug === c.slug)))
   const list = active === 'all' ? projects : projects.filter((p) => p.categories.some((c) => c.slug === active))

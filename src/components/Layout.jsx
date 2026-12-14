@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Nav from './Nav'
 import Footer from './Footer'
 import ScrollTop from './ScrollTop'
+import { UpdatingChip } from './LoadingStates'
 import { useRevealObserver } from '../lib/hooks'
 
 const LIGHT_ROUTES = ['/journal']
@@ -35,6 +36,7 @@ export default function Layout() {
       </main>
       <Footer />
       <ScrollTop />
+      <UpdatingChip />
     </div>
   )
 }

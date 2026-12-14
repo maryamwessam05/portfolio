@@ -19,6 +19,7 @@ import {
 } from "../lib/data";
 import "./Services.css";
 import litmore from "../assets/litmore.svg";
+import { ConnectionIssue } from "../components/LoadingStates";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,11 +101,11 @@ const HOW = [
 ];
 
 export default function Services() {
-  const { data: services } = useData("services", getServices);
+  const { data: services, error, retry } = useData("services", getServices);
   const { data: content } = useData("content", getContent);
   const { data: projects } = useData("projects", getProjects);
 
-  if (!services) return <PageLoading />;
+  if (!services) return error ? <ConnectionIssue onRetry={retry} /> : <PageLoading />;
   const covers = (projects ?? [])
     .map(coverOf)
     .filter((u) => u && !u.endsWith("/") && !isVideo(u));

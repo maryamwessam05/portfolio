@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import { Media, PageLoading } from '../components/Shared'
+import { Media } from '../components/Shared'
+import { ArticleSkeleton, ConnectionIssue } from '../components/LoadingStates'
 import { formatDate, getPost, getPosts, readMinutes, useData } from '../lib/data'
 import { PostCard } from './Journal'
 import NotFound from './NotFound'
@@ -7,10 +8,11 @@ import './Journal.css'
 
 export default function JournalPost() {
   const { slug } = useParams()
-  const { data: post, loading } = useData(`post:${slug}`, () => getPost(slug))
+  const { data: post, loading, error, retry } = useData(`post:${slug}`, () => getPost(slug))
   const { data: posts } = useData('posts', getPosts)
 
-  if (loading) return <PageLoading light />
+  if (loading) return <ArticleSkeleton />
+  if (error && !post) return <ConnectionIssue onRetry={retry} light />
   if (!post) return <NotFound />
 
   const paragraphs = (post.body ?? '').split(/\n{2,}|\n/).filter(Boolean)
