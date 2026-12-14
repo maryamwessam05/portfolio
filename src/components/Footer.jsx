@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { getSettings, useData } from '../lib/data'
 import './Footer.css'
+import FooterSocials from './FooterSocials'
+import './footer-socials.css'
 
 export default function Footer() {
   const { data: settings } = useData('settings', getSettings)
@@ -34,14 +36,7 @@ export default function Footer() {
                 <li><Link to="/contact">Contacts</Link></li>
               </ul>
             </div>
-            <a
-              className="footer__whatsapp"
-              href={whatsapp}
-              {...(whatsapp.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
-            >
-              <span className="footer__wa-icon" aria-hidden="true">✆</span>
-              <span>Whatsapp ↗</span>
-            </a>
+            <FooterSocials whatsapp={whatsapp} />
           </div>
         </div>
         <div className="footer__bottom">

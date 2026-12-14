@@ -1,0 +1,69 @@
+.footer__socials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(300px, 100%);
+}
+
+.footer__social {
+  height: 92px;
+  border-radius: 12px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 14px 16px;
+  font-family: var(--ui);
+  font-size: 14px;
+  transition: transform 0.4s var(--ease), filter 0.3s;
+}
+
+.footer__social:hover {
+  transform: rotate(-3deg) translateY(-4px);
+  filter: brightness(0.92);
+}
+
+.footer__social:nth-child(even):hover {
+  transform: rotate(3deg) translateY(-4px);
+}
+
+.footer__social-icon {
+  align-self: flex-start;
+  width: 22px;
+  height: 22px;
+}
+
+.footer__social--whatsapp {
+  background: #25d366;
+  color: #063a1c;
+}
+
+.footer__social--instagram {
+  background: radial-gradient(circle at 25% 110%, #feda75 0%, #fa7e1e 22%, #d62976 48%, #962fbf 74%, #4f5bd5 100%);
+}
+
+.footer__social--linkedin {
+  background: #0a66c2;
+}
+
+.footer__social--behance {
+  background: #1769ff;
+}
+
+@media (max-width: 720px) {
+  .footer__col--right {
+    flex-wrap: wrap;
+  }
+  .footer__socials {
+    width: 100%;
+  }
+  .footer__body,
+  .footer__top,
+  .footer__bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer__bottom-right {
+    flex-wrap: wrap;
+  }
+}
